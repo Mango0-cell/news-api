@@ -1,0 +1,9 @@
+.env
+node_modules/
+dist/
+*.log
+coverage/
+
+# Claude
+.claude/
+CLAUDE.md
