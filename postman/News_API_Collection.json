@@ -1,0 +1,243 @@
+{
+  "info": {
+    "name": "News REST API",
+    "description": "A secure REST API proxy for Event Registry / NewsAPI.ai",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3000"
+    }
+  ],
+  "item": [
+    {
+      "name": "Articles",
+      "item": [
+        {
+          "name": "List Articles",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/articles?query=artificial intelligence&language=en&page=1&pageSize=10",
+              "host": ["{{base_url}}"],
+              "path": ["api", "articles"],
+              "query": [
+                { "key": "query", "value": "artificial intelligence" },
+                { "key": "language", "value": "en" },
+                { "key": "page", "value": "1" },
+                { "key": "pageSize", "value": "10" }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Success is true', () => pm.expect(pm.response.json().success).to.be.true);",
+                  "pm.test('Data is array', () => pm.expect(pm.response.json().data).to.be.an('array'));",
+                  "pm.test('Pagination exists', () => pm.expect(pm.response.json().pagination).to.be.an('object'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List Articles with Filters",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/articles?category=technology&fromDate=2026-01-01&toDate=2026-03-31&language=en&pageSize=5",
+              "host": ["{{base_url}}"],
+              "path": ["api", "articles"],
+              "query": [
+                { "key": "category", "value": "technology" },
+                { "key": "fromDate", "value": "2026-01-01" },
+                { "key": "toDate", "value": "2026-03-31" },
+                { "key": "language", "value": "en" },
+                { "key": "pageSize", "value": "5" }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Success is true', () => pm.expect(pm.response.json().success).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Article Details",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/articles/some-article-uri",
+              "host": ["{{base_url}}"],
+              "path": ["api", "articles", "some-article-uri"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200 or 404', () => pm.expect([200, 404]).to.include(pm.response.code));",
+                  "const body = pm.response.json();",
+                  "if (pm.response.code === 200) { pm.test('Has data', () => pm.expect(body.data).to.be.an('object')); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Articles - Invalid Category (400)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/articles?category=invalid",
+              "host": ["{{base_url}}"],
+              "path": ["api", "articles"],
+              "query": [
+                { "key": "category", "value": "invalid" }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Success is false', () => pm.expect(pm.response.json().success).to.be.false);",
+                  "pm.test('Error code is VALIDATION_ERROR', () => pm.expect(pm.response.json().error.code).to.eql('VALIDATION_ERROR'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Articles - Malformed Date (400)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/articles?fromDate=2024-1-1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "articles"],
+              "query": [
+                { "key": "fromDate", "value": "2024-1-1" }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Success is false', () => pm.expect(pm.response.json().success).to.be.false);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Breaking Events",
+      "item": [
+        {
+          "name": "List Breaking Events",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/breaking-events?language=en&page=1&pageSize=10",
+              "host": ["{{base_url}}"],
+              "path": ["api", "breaking-events"],
+              "query": [
+                { "key": "language", "value": "en" },
+                { "key": "page", "value": "1" },
+                { "key": "pageSize", "value": "10" }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Success is true', () => pm.expect(pm.response.json().success).to.be.true);",
+                  "pm.test('Data is array', () => pm.expect(pm.response.json().data).to.be.an('array'));",
+                  "pm.test('Pagination exists', () => pm.expect(pm.response.json().pagination).to.be.an('object'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Breaking Events with Filters",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/breaking-events?category=politics&region=US&pageSize=5",
+              "host": ["{{base_url}}"],
+              "path": ["api", "breaking-events"],
+              "query": [
+                { "key": "category", "value": "politics" },
+                { "key": "region", "value": "US" },
+                { "key": "pageSize", "value": "5" }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Success is true', () => pm.expect(pm.response.json().success).to.be.true);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/health",
+              "host": ["{{base_url}}"],
+              "path": ["api", "health"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200 or 503', () => pm.expect([200, 503]).to.include(pm.response.code));",
+                  "const body = pm.response.json();",
+                  "pm.test('Has data', () => pm.expect(body.data).to.be.an('object'));",
+                  "pm.test('Has services', () => pm.expect(body.data.services).to.be.an('object'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
